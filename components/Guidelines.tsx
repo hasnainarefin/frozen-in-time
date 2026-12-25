@@ -1,6 +1,6 @@
 import { COMPETITION as C } from '@/lib/config';
 const items: [string, string[]][] = [
-  ['Eligibility', ['Open to students. Enter with your department, batch and roll number.', 'Members of the organising team may not enter.']],
+  ['Eligibility', ['Open to students. Enter with your department, batch and roll number.']],
   ['Photograph requirements', [`Up to ${C.maxPhotosPerParticipant} photographs per participant.`, 'Photographs must be taken by you.', 'Subtle editing is fine: exposure, colour, contrast, cropping and sharpening.']],
   ['File format and size', ['JPG, JPEG or PNG only.', `Each file must be ${C.maxFileSizeMB} MB or smaller.`, 'Submit the full image with no borders, frames or watermarks.']],
   ['Submission rules', ['Each photograph is submitted separately through the form.', 'Every entry needs a title and a category.', 'Your details must be accurate. Use an email address you check.']],
