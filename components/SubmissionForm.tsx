@@ -5,10 +5,54 @@ import { validateFields } from '@/lib/validation';
 
 type Status = 'pending' | 'uploading' | 'saving' | 'done' | 'error';
 interface Photo { id: number; file: File | null; title: string; category: string; description: string; status: Status; pct: number; error: string }
-const person: Record<string, string> = { name: '', email: '', phone: '', institution: '', department: '', batch: '', roll: '' };
+const person: Record<string, string> = { name: '', email: '', phone: '', department: '', batch: '', roll: '' };
 let uid = 1;
 const blank = (): Photo => ({ id: uid++, file: null, title: '', category: C.categories[0], description: '', status: 'pending', pct: 0, error: '' });
 const PHOTO_KEYS = ['title', 'category', 'description', 'file'];
+
+function ErrorMessage({ message }: { message?: string }) {
+  return message ? <p className="mt-1 text-sm text-red-300">{message}</p> : null;
+}
+
+interface FieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: React.ChangeEventHandler<HTMLInputElement>;
+  disabled: boolean;
+  className: string;
+  error?: string;
+  type?: string;
+}
+
+function Field({ id, label, value, onChange, disabled, className, error, type = 'text' }: FieldProps) {
+  return (
+    <div><label htmlFor={id} className="text-sm text-mist">{label}</label>
+      <input id={id} type={type} value={value} onChange={onChange} disabled={disabled} className={className} aria-invalid={!!error} />
+      {error && <p className="mt-1 text-sm text-red-300">{error}</p>}</div>
+  );
+}
+
+interface SelectFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  options: string[];
+  onChange: React.ChangeEventHandler<HTMLSelectElement>;
+  disabled: boolean;
+  className: string;
+  error?: string;
+}
+
+function SelectField({ id, label, value, options, onChange, disabled, className, error }: SelectFieldProps) {
+  return (
+    <div><label htmlFor={id} className="text-sm text-mist">{label}</label>
+      <select id={id} value={value} onChange={onChange} disabled={disabled} className={className} aria-invalid={!!error}>
+        <option value="">Select {label.toLowerCase()}</option>{options.map((option) => (<option key={option}>{option}</option>))}
+      </select>
+      {error && <p className="mt-1 text-sm text-red-300">{error}</p>}</div>
+  );
+}
 
 async function post(url: string, body: unknown) {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -76,17 +120,6 @@ export default function SubmissionForm() {
   );
 
   const input = 'mt-2 w-full border border-line bg-panel px-4 py-3 text-bone placeholder:text-mist/60 disabled:opacity-50';
-  const Err = ({ m }: { m?: string }) => (m ? <p className="mt-1 text-sm text-red-300">{m}</p> : null);
-  const Field = ({ k, label, type = 'text' }: { k: string; label: string; type?: string }) => (
-    <div><label htmlFor={k} className="text-sm text-mist">{label}</label>
-      <input id={k} type={type} value={p[k]} onChange={setField(k)} disabled={busy} className={input} aria-invalid={!!errs[k]} /><Err m={errs[k]} /></div>
-  );
-  const Select = ({ k, label, options }: { k: string; label: string; options: string[] }) => (
-    <div><label htmlFor={k} className="text-sm text-mist">{label}</label>
-      <select id={k} value={p[k]} onChange={setField(k)} disabled={busy} className={input} aria-invalid={!!errs[k]}>
-        <option value="">Select {label.toLowerCase()}</option>{options.map((o) => (<option key={o}>{o}</option>))}
-      </select><Err m={errs[k]} /></div>
-  );
 
   return (
     <form onSubmit={submit} noValidate className="space-y-8">
@@ -97,10 +130,12 @@ export default function SubmissionForm() {
       <div>
         <h3 className="font-display text-3xl font-normal tracking-wide">Photographer information</h3>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
-          <Field k="name" label="Full name" /><Field k="email" label="Email address" type="email" />
-          <Field k="phone" label="Phone number" type="tel" /><Field k="institution" label="Institution" />
-          <Select k="department" label="Department" options={C.departments} /><Select k="batch" label="Batch" options={C.batches} />
-          <Field k="roll" label="Roll number" />
+          <Field id="name" label="Full name" value={p.name} onChange={setField('name')} disabled={busy} className={input} error={errs.name} />
+          <Field id="email" label="Email address" type="email" value={p.email} onChange={setField('email')} disabled={busy} className={input} error={errs.email} />
+          <Field id="phone" label="Phone number" type="tel" value={p.phone} onChange={setField('phone')} disabled={busy} className={input} error={errs.phone} />
+          <SelectField id="department" label="Department" value={p.department} options={C.departments} onChange={setField('department')} disabled={busy} className={input} error={errs.department} />
+          <SelectField id="batch" label="Batch" value={p.batch} options={C.batches} onChange={setField('batch')} disabled={busy} className={input} error={errs.batch} />
+          <Field id="roll" label="Roll number" value={p.roll} onChange={setField('roll')} disabled={busy} className={input} error={errs.roll} />
         </div>
       </div>
       <div className="space-y-6">
@@ -115,16 +150,16 @@ export default function SubmissionForm() {
                   <label htmlFor={`f${x.id}`} className="text-sm text-mist">Photograph file</label>
                   <input id={`f${x.id}`} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={(e) => patch(x.id, { file: e.target.files?.[0] ?? null })}
                     className={`${input} file:mr-4 file:border-0 file:bg-ice file:px-4 file:py-2 file:text-ink`} />
-                  {x.file && <p className="mt-1 text-sm text-mist">{x.file.name} ({(x.file.size / 1048576).toFixed(1)} MB)</p>}<Err m={fe.file} />
+                  {x.file && <p className="mt-1 text-sm text-mist">{x.file.name} ({(x.file.size / 1048576).toFixed(1)} MB)</p>}<ErrorMessage message={fe.file} />
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <div><label htmlFor={`t${x.id}`} className="text-sm text-mist">Photograph title</label>
-                    <input id={`t${x.id}`} value={x.title} onChange={(e) => patch(x.id, { title: e.target.value })} className={input} /><Err m={fe.title} /></div>
+                    <input id={`t${x.id}`} value={x.title} onChange={(e) => patch(x.id, { title: e.target.value })} className={input} /><ErrorMessage message={fe.title} /></div>
                   <div><label htmlFor={`c${x.id}`} className="text-sm text-mist">Category</label>
                     <select id={`c${x.id}`} value={x.category} onChange={(e) => patch(x.id, { category: e.target.value })} className={input}>{C.categories.map((c) => (<option key={c}>{c}</option>))}</select></div>
                 </div>
                 <div><label htmlFor={`d${x.id}`} className="text-sm text-mist">Description (optional)</label>
-                  <input id={`d${x.id}`} value={x.description} onChange={(e) => patch(x.id, { description: e.target.value })} className={input} /><Err m={fe.description} /></div>
+                  <input id={`d${x.id}`} value={x.description} onChange={(e) => patch(x.id, { description: e.target.value })} className={input} /><ErrorMessage message={fe.description} /></div>
               </fieldset>
               {x.status === 'uploading' && (
                 <div className="mt-2" role="progressbar" aria-valuenow={x.pct} aria-valuemin={0} aria-valuemax={100}>
