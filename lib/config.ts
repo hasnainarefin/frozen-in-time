@@ -11,17 +11,17 @@ export const COMPETITION = {
     'Urban & Regional Planning (URP)', 'Leather Engineering (LE)', 'Textile Engineering (TE)', 'Materials Science & Engineering (MSE)', 'Architecture',
     'Biomedical Engineering (BME)', 'Energy Science & Engineering (ESE)', 'Chemical Engineering (ChE)', 'Mechatronics Engineering (MTE)',
   ],
-  batches: ['2K21', '2K22', '2K23', '2K24', '2K25', '2K26'],
+  batches: ['2K21', '2K22', '2K23', '2K24', '2K25'],
   maxPhotosPerParticipant: 10,
   maxFileSizeMB: 10,
   allowedTypes: ['image/jpeg', 'image/png'],
   allowedExt: ['jpg', 'jpeg', 'png'],
-  contact: { phone: '+880 1XXX-XXXXXX', email: 'kuetps@example.com' }, // TODO: replace
+  contact: { phone: '+880 1772895851', email: 'kuetps.offcial@gmail.com' }, 
 };
 
 // Past exhibition photographs shown in the hero. Put files in public/exhibitions/ (1.jpg to 5.jpg) and edit captions here.
 export const EXHIBITIONS = [
-  { src: '/exhibitions/1.jpg', caption: 'Frozen in Time 3.0', year: '2025' },
+  { src: '/exhibitions/1.jpg', caption: 'Dip   Frozen in Time 3.0', year: '2025' },
   { src: '/exhibitions/2.jpg', caption: 'Frozen in Time 3.0', year: '2025' },
   { src: '/exhibitions/3.jpeg', caption: 'Frozen in Time 2.0', year: '2024' },
   { src: '/exhibitions/4.jpeg', caption: 'Frozen in Time 2.0', year: '2024' },

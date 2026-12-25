@@ -124,7 +124,7 @@ The app uses OAuth with one Google account, which works for both a personal My D
    https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/spreadsheets
    ```
 5. Copy the refresh token into `GOOGLE_REFRESH_TOKEN`.
-6. Create a Google Sheet with a tab named `Submissions`. The header row is created automatically.
+6. Create a Google Sheet with a tab named `Submissions`. The header row is created automatically. The `Total Photos Submitted` column tracks each photographer's current total and is backfilled when upgrading an existing sheet.
 
 Each photographer's photos are stored in a subfolder named `Department_Batch_Roll` inside the configured Drive folder. Uploaded files are named `Category_Name_Roll_Department_MobileNumber_xxxxxxxx.ext`.
 
