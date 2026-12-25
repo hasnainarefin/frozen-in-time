@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       return fail(`You have already submitted the maximum of ${C.maxPhotosPerParticipant} photographs.`, 409);
     const submissionId = randomUUID();
     const ext = b.fileName.split('.').pop().toLowerCase();
-    const name = `${b.category}_${b.department}-${b.batch}-${b.roll}_${submissionId.slice(0, 8)}.${ext}`.replace(/[^\w.-]+/g, '_');
+    const name = `${b.category}_${b.name}_${b.roll}_${b.department}_${b.phone}_${submissionId.slice(0, 8)}.${ext}`.replace(/[^\w.-]+/g, '_');
     const uploadUrl = await createUploadSession({ name, mime: b.fileType, size: b.fileSize, submissionId, origin: req.headers.get('origin')! });
     return NextResponse.json({ submissionId, uploadUrl });
   } catch (e) {
