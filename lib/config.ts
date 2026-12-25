@@ -21,9 +21,9 @@ export const COMPETITION = {
 
 // Past exhibition photographs shown in the hero. Put files in public/exhibitions/ (1.jpg to 5.jpg) and edit captions here.
 export const EXHIBITIONS = [
-  { src: '/exhibitions/1.jpg', caption: 'Dip   Frozen in Time 3.0', year: '2025' },
-  { src: '/exhibitions/2.jpg', caption: 'Frozen in Time 3.0', year: '2025' },
-  { src: '/exhibitions/3.jpeg', caption: 'Frozen in Time 2.0', year: '2024' },
-  { src: '/exhibitions/4.jpeg', caption: 'Frozen in Time 2.0', year: '2024' },
-  { src: '/exhibitions/5.png', caption: 'Frozen in Time 1.0', year: '2023' },
+  { src: '/exhibitions/1.jpg', caption: 'Frozen in Time 3.0', year: '2026' },
+  { src: '/exhibitions/2.jpg', caption: 'Diversity season 7', year: '2026' },
+  { src: '/exhibitions/3.jpeg', caption: 'Frozen in Time 3.0', year: '2026' },
+  { src: '/exhibitions/4.jpeg', caption: 'Frozen in Time 3.0', year: '2026' },
+  { src: '/exhibitions/5.png', caption: 'Diversity season 7', year: '2026' },
 ];
