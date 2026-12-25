@@ -126,7 +126,7 @@ The app uses OAuth with one Google account, which works for both a personal My D
 5. Copy the refresh token into `GOOGLE_REFRESH_TOKEN`.
 6. Create a Google Sheet with a tab named `Submissions`. The header row is created automatically.
 
-Uploaded files are named `Category_Department-Batch-Roll_xxxxxxxx.ext` inside the Drive folder.
+Each photographer's photos are stored in a subfolder named `Department_Batch_Roll` inside the configured Drive folder. Uploaded files are named `Category_Name_Roll_Department_MobileNumber_xxxxxxxx.ext`.
 
 ## Resend setup
 

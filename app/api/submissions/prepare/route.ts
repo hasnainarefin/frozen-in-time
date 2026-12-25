@@ -17,7 +17,14 @@ export async function POST(req: NextRequest) {
     const submissionId = randomUUID();
     const ext = b.fileName.split('.').pop().toLowerCase();
     const name = `${b.category}_${b.name}_${b.roll}_${b.department}_${b.phone}_${submissionId.slice(0, 8)}.${ext}`.replace(/[^\w.-]+/g, '_');
-    const uploadUrl = await createUploadSession({ name, mime: b.fileType, size: b.fileSize, submissionId, origin: req.headers.get('origin')! });
+    const uploadUrl = await createUploadSession({
+      name,
+      mime: b.fileType,
+      size: b.fileSize,
+      submissionId,
+      origin: req.headers.get('origin')!,
+      participant: { department: b.department, batch: b.batch, roll: b.roll },
+    });
     return NextResponse.json({ submissionId, uploadUrl });
   } catch (e) {
     console.error('prepare', e);

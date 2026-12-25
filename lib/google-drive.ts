@@ -2,6 +2,46 @@
 import { google } from 'googleapis';
 import { getAuth } from './google-auth';
 
+type Participant = {
+  department: string;
+  batch: string;
+  roll: string;
+};
+
+const DRIVE_FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
+const escapeDriveQueryValue = (value: string) => value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+async function getPhotographerFolderId(participant: Participant, createIfMissing: boolean): Promise<string> {
+  const rootFolderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+  if (!rootFolderId) throw new Error('GOOGLE_DRIVE_FOLDER_ID is not configured.');
+
+  const folderName = `${participant.department}_${participant.batch}_${participant.roll}`.replace(/[^\w.-]+/g, '_');
+  const drive = google.drive({ version: 'v3', auth: getAuth() });
+  const { data } = await drive.files.list({
+    q: `'${escapeDriveQueryValue(rootFolderId)}' in parents and name = '${escapeDriveQueryValue(folderName)}' and mimeType = '${DRIVE_FOLDER_MIME_TYPE}' and trashed = false`,
+    fields: 'files(id)',
+    pageSize: 1,
+    corpora: 'allDrives',
+    includeItemsFromAllDrives: true,
+    supportsAllDrives: true,
+  });
+  const existingId = data.files?.[0]?.id;
+  if (existingId) return existingId;
+  if (!createIfMissing) throw new Error('Photographer folder was not found.');
+
+  const { data: created } = await drive.files.create({
+    requestBody: {
+      name: folderName,
+      mimeType: DRIVE_FOLDER_MIME_TYPE,
+      parents: [rootFolderId],
+    },
+    fields: 'id',
+    supportsAllDrives: true,
+  });
+  if (!created.id) throw new Error('Google Drive did not return the photographer folder ID.');
+  return created.id;
+}
+
 /**
  * Creates a resumable Google Drive upload session.
  *
@@ -14,14 +54,10 @@ export async function createUploadSession(o: {
   size: number;
   submissionId: string;
   origin: string;
+  participant: Participant;
 }): Promise<string> {
   try {
-    // Check Drive folder configuration.
-    const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
-
-    if (!folderId) {
-      throw new Error('GOOGLE_DRIVE_FOLDER_ID is not configured.');
-    }
+    const folderId = await getPhotographerFolderId(o.participant, true);
 
     // Obtain Google OAuth access token.
     const auth = getAuth();
@@ -92,18 +128,15 @@ export async function createUploadSession(o: {
  * Verifies that an uploaded file:
  * 1. Exists in Google Drive.
  * 2. Has the expected submission ID.
- * 3. Is stored in the configured destination folder.
+ * 3. Is stored in the expected photographer folder.
  */
 export async function verifyFile(
   fileId: string,
-  submissionId: string
+  submissionId: string,
+  participant: Participant
 ) {
   try {
-    const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
-
-    if (!folderId) {
-      throw new Error('GOOGLE_DRIVE_FOLDER_ID is not configured.');
-    }
+    const folderId = await getPhotographerFolderId(participant, false);
 
     const drive = google.drive({
       version: 'v3',
@@ -119,8 +152,7 @@ export async function verifyFile(
     const correctSubmission =
       data.appProperties?.submissionId === submissionId;
 
-    const correctFolder =
-      data.parents?.includes(folderId);
+    const correctFolder = data.parents?.includes(folderId);
 
     if (!correctSubmission || !correctFolder) {
       console.error('GOOGLE DRIVE FILE VERIFICATION FAILED:', {

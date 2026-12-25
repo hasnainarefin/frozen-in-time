@@ -14,7 +14,11 @@ export async function POST(req: NextRequest) {
     fileId = String(b.fileId ?? '');
     const v = validateFields(b);
     if (!v.ok || !fileId || !b.submissionId) return fail('Incomplete submission.', 400);
-    const file = await verifyFile(fileId, b.submissionId);
+    const file = await verifyFile(fileId, b.submissionId, {
+      department: b.department,
+      batch: b.batch,
+      roll: b.roll,
+    });
     if (Number(file.size) > C.maxFileSizeMB * 1024 * 1024 || !C.allowedTypes.includes(file.mimeType ?? '')) {
       await deleteFile(fileId); return fail('Uploaded file is not an accepted image.', 400);
     }
