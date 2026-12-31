@@ -25,6 +25,6 @@ export const EXHIBITIONS = [
   { src: '/exhibitions/2.jpg', caption: 'Frozen in Time 3.0', year: '2026' },
   { src: '/exhibitions/3.jpeg', caption: 'Frozen in Time 3.0', year: '2026' },
   { src: '/exhibitions/4.jpeg', caption: 'Frozen in Time 3.0', year: '2026' },
-  { src: '/exhibitions/5.png', caption: '', year: '2026' },
-  { src: '/exhibitions/6.png', caption: 'Diversity season 6', year: '2025' },
+  { src: '/exhibitions/5.jpg', caption: '', year: '2026' },
+  { src: '/exhibitions/6.jpeg', caption: 'Diversity season 6', year: '2025' },
 ];
